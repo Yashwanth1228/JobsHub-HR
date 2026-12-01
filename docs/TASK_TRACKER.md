@@ -1,5 +1,16 @@
 # Task tracker
 
+## Phase 5B — local comments investigation in progress
+
+- Created local synthetic post `local-comment-phase5b-test` (ID `990000001`) with approved, pending, nested reply and spam comments. No discussion settings were changed. Local public REST returned only approved comments; anonymous native POST returned 401. Normal blog configuration and production remain untouched.
+- Updated public reply labels and handling when the unauthenticated approved listing omits status. Submission API and form remain disabled; separate comment-specific rate limiting, atomic duplicate protection, moderation enforcement and real HTTP/browser submission testing remain unfinished.
+
+## Phase 5A — native WordPress comments
+
+- The owner reports manual local browser acceptance of both enquiry forms: both submitted, two corresponding WordPress records and Mailpit messages appeared, required validation worked, and the visual design remained unchanged. Production enquiries remain disabled; rate limiting, hosting, monitoring, notification recovery, privacy and delivery acceptance remain outstanding.
+- Added read-only article comments with pagination, parent references, sanitization and a disabled comment form/API. Live comment endpoint availability and actual moderation settings could not be verified from this environment. Local runtime and browser testing remain pending.
+- Local WordPress public comments endpoint returned HTTP 200 for a read-only request. `npm run lint`, `npm run build` and all 15 Node tests passed; these do not establish live integration or comment submission behavior. The disabled form has no active submission/loading workflow yet.
+
 ## Phase 4E.4 — local limiter and form integration
 
 - Added versioned WordPress database counters for global and per-email limits; local schema upgrade preserved existing enquiry records. Local tests observed 120 global accepts then 429 and 10 concurrent email accepts then 429, with Retry-After, and verified an expired bucket reset.
@@ -198,3 +209,10 @@ Await the project owner's next approved task. Hosting/routing, CMS URL arrangeme
 - Added the Contact Us route with the reference contact information, five office locations, and original public Google Maps iframe URLs.
 - The enquiry fields are editable, but Send is disabled until an approved submission integration is implemented.
 - Lint and build passed; the production route returned HTTP 200 with five map iframes. Browser visual, map rendering, and responsive checks remain pending. The WhatsApp destination is unverified.
+# Phase 5C.1 — local comment bridge
+
+Implemented and directly tested the authenticated native comment bridge on the named LocalWP site, including moderation, concurrent idempotency and per-email limiting. The public Next.js comment form and API remain disabled. Production deployment, global-limit saturation, browser testing, moderation/cache acceptance, and the controls documented in `COMMENT_TESTING.md` remain outstanding.
+
+# Phase 5C.2 — local comment API and form
+
+Connected the comment form and API under an explicit local-only development gate and verified loopback HTTP submission, retry, conflict, validation and per-email limiting, plus direct local bridge global-limit saturation. Production remains disabled. Browser submission, moderation/cache refresh, interruption and upstream outage runtime tests remain outstanding. Existing production protections, notification side effects, privacy, retention and monitoring still require review.

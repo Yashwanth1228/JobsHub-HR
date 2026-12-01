@@ -1,5 +1,13 @@
 # Proposed architecture
 
+## Article comments — Phase 5A
+
+Phase 5B local inspection: the public LocalWP endpoint returned approved comments including a reply and excluded pending/spam; anonymous native REST creation returned 401. The read helper accepts missing `status` only from the unauthenticated default approved listing and rejects explicitly non-approved values. The UI now labels a reply with the parent author when present on the page. Writes remain disabled pending an authenticated, least-privilege, moderated and idempotent design with separately scoped durable abuse controls.
+
+Article pages read native WordPress comments server-side by post ID with 300-second revalidation, requesting public fields only and displaying only rows explicitly marked approved. The display sanitizes comment HTML and does not render returned email or IP fields. Pagination uses `comment_page`; replies display their parent ID when the parent may be on another page. Closed articles show existing approved comments but no form. Unknown comment status fails closed.
+
+Comment POST `/api/comments` currently always returns 503; no write is attempted and the form is disabled. No new database or plugin is used. Production comment permissions, required fields, moderation, spam controls, rate limits, invalidation after approval, and live endpoint availability remain unverified. Proposed future submission must verify WordPress's supported behavior on a synthetic local post, use durable abuse protection and avoid assuming anonymous submission is enabled. See `docs/COMMENT_TESTING.md`.
+
 ## Local enquiry implementation — Phase 4C/4D
 
 Local code adds a disabled-by-default `POST /api/enquiries` and an installable WordPress plugin in `wordpress-plugin/jobshubhr-enquiries/`. The existing production site and its forms have not been changed. Both Next.js forms remain disabled and the prepared submission hook is not mounted.
@@ -72,3 +80,10 @@ These choices must be resolved before production migration. No domain or hosting
 | Incomplete references could cause design drift | Obtain detailed desktop and mobile references before implementing affected pages. |
 
 No application code, infrastructure, API integration, or production configuration has been created by this documentation task.
+# Local comment bridge (Phase 5C.1)
+
+The enquiry plugin includes a separately authorized native WordPress comment endpoint, guarded by `submit_jobshubhr_comments`. It writes native comments under moderation and keeps only HMAC idempotency metadata in a dedicated transactional key table. Comment-specific global and email limiter buckets share the existing limiter table without consuming enquiry buckets. The public Next.js submission endpoint remains disabled. This implementation has only been tested against the isolated LocalWP site; production edge protection, transaction/hook compatibility and operational controls remain outstanding. See `COMMENT_TESTING.md`.
+
+# Local comment frontend gate (Phase 5C.2)
+
+The comment form and Next.js API are connected only for the explicitly gated loopback LocalWP test. The server verifies the synthetic slug and post ID against the same local origin before forwarding with a server-only application password and idempotency key. Responses are not cached. Production submission remains disabled. See `COMMENT_TESTING.md` for commands, verified behavior and outstanding runtime checks.

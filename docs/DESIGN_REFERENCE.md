@@ -1,5 +1,9 @@
 # Design reference
 
+## Article comments — Phase 5A
+
+Article comment typography and disabled form use existing article colors and responsive container. A saved detailed article-comment visual reference was not available for comparison; visual parity remains unverified.
+
 ## Homepage recruitment introduction — 2026-11-25
 
 The project owner supplied the new introduction copy and reference settings for a section between About Us and Our Services. The Next.js homepage now includes that copy, a bordered warm-white panel, industry highlights, and a Contact Us link. Reference settings include a 1200px content width, 20px panel radius, #b61a00 accent, #faf8f7 panel, and #e8e2df border. Responsive spacing is provisional.

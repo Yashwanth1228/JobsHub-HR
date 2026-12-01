@@ -5,6 +5,7 @@
  * Version: 1.1.0
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+require_once __DIR__ . '/comments-bridge.php';
 
 const JOBSHUBHR_ENQUIRIES_VERSION = '1.1.0';
 const JOBSHUBHR_ENQUIRIES_CAP = 'submit_jobshubhr_enquiries';
@@ -84,19 +85,19 @@ add_action( 'rest_api_init', function () {
 } );
 
 // One atomic fixed-window upsert per bucket. No raw email is persisted.
-function jobshubhr_limit_request( WP_REST_Request $request ) {
+function jobshubhr_limit_request( WP_REST_Request $request, $channel = 'enquiry' ) {
  global $wpdb;
  if ( get_option( 'jobshubhr_enquiries_schema' ) !== JOBSHUBHR_ENQUIRIES_VERSION ) { return new WP_Error( 'limiter_unavailable', 'Unavailable.', array( 'status' => 503 ) ); }
  $input = $request->get_json_params();
  if ( ! is_array( $input ) || ! isset( $input['scope'] ) || ! in_array( $input['scope'], array( 'global', 'email' ), true ) ) { return new WP_Error( 'invalid_scope', 'Invalid request.', array( 'status' => 400 ) ); }
  $scope = $input['scope'];
  $window = defined( 'JOBSHUBHR_LIMIT_WINDOW' ) ? max( 60, (int) JOBSHUBHR_LIMIT_WINDOW ) : 3600;
- $limit = 'global' === $scope ? ( defined( 'JOBSHUBHR_GLOBAL_LIMIT' ) ? max( 1, (int) JOBSHUBHR_GLOBAL_LIMIT ) : 120 ) : ( defined( 'JOBSHUBHR_EMAIL_LIMIT' ) ? max( 1, (int) JOBSHUBHR_EMAIL_LIMIT ) : 10 );
+ $limit = 'comment' === $channel ? ( 'global' === $scope ? ( defined( 'JOBSHUBHR_COMMENT_GLOBAL_LIMIT' ) ? max( 1, (int) JOBSHUBHR_COMMENT_GLOBAL_LIMIT ) : 60 ) : ( defined( 'JOBSHUBHR_COMMENT_EMAIL_LIMIT' ) ? max( 1, (int) JOBSHUBHR_COMMENT_EMAIL_LIMIT ) : 5 ) ) : ( 'global' === $scope ? ( defined( 'JOBSHUBHR_GLOBAL_LIMIT' ) ? max( 1, (int) JOBSHUBHR_GLOBAL_LIMIT ) : 120 ) : ( defined( 'JOBSHUBHR_EMAIL_LIMIT' ) ? max( 1, (int) JOBSHUBHR_EMAIL_LIMIT ) : 10 ) );
  $email = isset( $input['email'] ) && is_string( $input['email'] ) ? strtolower( trim( $input['email'] ) ) : '';
  if ( 'email' === $scope && ( ! $email || strlen( $email ) > 254 ) ) { return new WP_Error( 'invalid_email', 'Invalid request.', array( 'status' => 400 ) ); }
  $table = $wpdb->prefix . 'jobshubhr_enquiry_limits';
  $now = time(); $expiry = ( intdiv( $now, $window ) + 1 ) * $window;
- $bucket = hash_hmac( 'sha256', $scope . ':' . ( 'email' === $scope ? $email : 'all' ), wp_salt( 'auth' ) );
+ $bucket = hash_hmac( 'sha256', ( 'comment' === $channel ? 'comment:' : '' ) . $scope . ':' . ( 'email' === $scope ? $email : 'all' ), wp_salt( 'auth' ) );
  $sql = $wpdb->prepare( "INSERT INTO $table (bucket,expires_at,hits) VALUES (%s,%d,1) ON DUPLICATE KEY UPDATE hits=IF(expires_at<=%d,1,hits+1), expires_at=IF(expires_at<=%d,%d,expires_at)", $bucket, $expiry, $now, $now, $expiry );
  if ( false === $wpdb->query( $sql ) ) { return new WP_Error( 'limiter_unavailable', 'Unavailable.', array( 'status' => 503 ) ); }
  $row = $wpdb->get_row( $wpdb->prepare( "SELECT hits,expires_at FROM $table WHERE bucket=%s", $bucket ) );

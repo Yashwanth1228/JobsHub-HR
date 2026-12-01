@@ -1,5 +1,7 @@
 # Enquiry integration: isolated staging checklist
 
+**Owner-reported local browser acceptance:** both homepage and Contact Us forms submitted successfully; two corresponding WordPress records and Mailpit emails appeared; required-field validation worked and the design remained unchanged. This does not authorize production activation or resolve production monitoring, retention, trusted proxy, abuse controls, notification recovery or delivery verification.
+
 The local WordPress plugin is installed and has undergone isolated synthetic tests. Keep normal and production submissions disabled. Use isolated data and a controlled mail sink; do not use production recipients or send production enquiries.
 
 ## Rate limiting and local form test
