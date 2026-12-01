@@ -78,3 +78,6 @@ On this workstation LocalWP serves `https://jobshubhr-test.local` with a certifi
 ## Rollback
 
 Disable `ENQUIRIES_ENABLED`, leave or restore the original WordPress forms and verify their availability. Revoke the dedicated application password if needed. Do not delete the plugin table or enquiry records during rollback; retention and migration require separate authorization. Production installation, activation, DNS and cutover require explicit approval.
+# Phase 6B security notes
+
+Authenticated Next.js enquiry gateway requests reject redirects and validate `Retry-After`. Production rejects LocalWP gateway origins. Rate limiting is not complete edge abuse protection. Verify trusted-proxy configuration, rate-limit failure, mail recovery, monitoring, privacy and hosting requirements in `PRODUCTION_READINESS.md` before enabling submissions.

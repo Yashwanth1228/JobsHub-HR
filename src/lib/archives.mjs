@@ -1,6 +1,8 @@
-const base = () => (process.env.WORDPRESS_API_BASE_URL || 'https://jobshubhr.com/wp-json/wp/v2').replace(/\/$/, '');
+import { wordpressApiBase } from './wordpress-origin.mjs';
+const base = () => process.env.WORDPRESS_API_BASE_URL || 'https://jobshubhr.com/wp-json/wp/v2';
 
 export async function allCategories(fetcher = fetch, root = base()) {
+  root = wordpressApiBase(root);
   const categories = []; let pages = 1; let total;
   for (let page = 1; page <= pages; page++) {
     const url = new URL(`${root}/categories`);
@@ -40,6 +42,7 @@ export async function resolveCategory(slugs, fetcher = fetch, root = base()) {
 export async function archivePosts(page = 1, ids = [], fetcher = fetch, root = base()) {
   if (!Number.isSafeInteger(page) || page < 1 || page > 10000) return { kind: 'not-found' };
   try {
+    root = wordpressApiBase(root);
     const url = new URL(`${root}/posts`);
     // Elementor can emit CSS before the JSON when WordPress renders post content.
     // Archive cards need only these fields; retaining _links enables embedded media.

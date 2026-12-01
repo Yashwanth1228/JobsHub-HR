@@ -232,3 +232,21 @@ Verified the live category hierarchy and fixed WordPress archive card queries by
 # Phase 6A.4 — article compatibility
 
 Implemented bounded parsing for the observed Elementor REST prefix and restricted the main blog listing to card fields. All 27 inventoried article routes passed isolated live-source HTTP checks; sitemap data, main pages, archives, categories, redirects and disabled submission endpoints were checked. Production visual review, archive canonical decision, media migration, indexing and operational cutover remain outstanding.
+# Phase 6B — category acceptance and security work
+
+The user confirmed that all five category archive pages open in the browser. This does not verify complete visual parity, category membership or production SEO. Security hardening remains subject to the blockers in `PRODUCTION_READINESS.md`; indexing and submissions remain disabled by default.
+# Phase 6B — local security baseline
+
+Added browser security headers, report-only CSP, opt-in HSTS, production LocalWP-origin guards and safer authenticated request handling. Targeted npm update removed the reported development-only cross-spawn advisory. Production staging, edge abuse protection, failure recovery, privacy and SEO acceptance remain open; see `SECURITY_REVIEW.md` and `PRODUCTION_READINESS.md`.
+
+# Phase 6C — local performance and accessibility work
+
+Local implementation and manual acceptance are completed. The user confirmed all ten checks on the local production build: the five main pages, desktop and mobile layouts, navigation and mobile menu, images, blog Load More and article links, category pagination, all five maps, WhatsApp, keyboard navigation and skip link, and enquiry and comment form display. Production-build HTTP sampling and its limitations are documented in `PERFORMANCE_REVIEW.md`. Lighthouse measurement, staging acceptance and production readiness remain open; indexing and public submissions must remain disabled.
+
+The next phase is **Phase 7A — Hosting Infrastructure Verification**.
+
+# Homepage hero mobile refinement
+
+Enabled the existing animated About Us text on mobile and centered the hero image horizontally at small screen widths.
+
+Made the hero's circular SVG text styling explicit and expanded the About Us link's touch target after a report that the text was still missing on mobile. The user's subsequent local acceptance included desktop and mobile layout checks.

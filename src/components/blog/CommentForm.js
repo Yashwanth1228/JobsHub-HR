@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { validateComment } from '@/lib/comments.mjs';
+import { validateComment } from '@/lib/comment-validation.mjs';
 
 const empty = { comment: '', name: '', email: '', website: '', honeypot: '' };
 export default function CommentForm({ slug, enabled }) {
@@ -16,7 +16,7 @@ export default function CommentForm({ slug, enabled }) {
     if (!enabled || inFlight.current) return;
     const { honeypot, ...fields } = values;
     const checked = validateComment(fields);
-    if (checked.error) { setErrors(checked.fields || {}); return; }
+    if (checked.error) { setErrors(checked.fields || {}); setMessage('Please check the highlighted fields.'); return; }
     setErrors({}); setMessage(''); inFlight.current = true; setLoading(true);
     const signature = JSON.stringify(values);
     if (!retry.current || retry.current.signature !== signature) retry.current = { signature, key: crypto.randomUUID() };

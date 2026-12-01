@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const core = new URL('../src/lib/enquiries-core.mjs', import.meta.url).href;
-const source = (await readFile(new URL('../src/app/api/enquiries/route.js', import.meta.url), 'utf8')).replace('@/lib/enquiries-core.mjs', core);
+const originModule = new URL('../src/lib/wordpress-origin.mjs', import.meta.url).href;
+const source = (await readFile(new URL('../src/app/api/enquiries/route.js', import.meta.url), 'utf8')).replace('@/lib/enquiries-core.mjs', core).replace('@/lib/wordpress-origin.mjs', originModule);
 const { POST } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const key = 'd4e9e687-7f91-42b8-8fb9-4564be315433';
 const payload = { type: 'quote', email: 'a@example.com' };
@@ -39,6 +40,8 @@ test('API rejects disabled configuration, bad origin and oversized requests; map
     assert.equal((await POST(request(payload, { origin: 'http://localhost:3000' }))).status, 201);
     process.env.NODE_ENV = 'production';
     assert.equal((await POST(request(payload, { origin: 'http://localhost:3000' }))).status, 503);
+    Object.assign(process.env, { ENQUIRIES_ALLOWED_ORIGIN: 'https://frontend.example', ENQUIRIES_WORDPRESS_ORIGIN: 'https://jobshubhr-test.local' });
+    assert.equal((await POST(request())).status, 503);
     Object.assign(process.env, { NODE_ENV: 'development', ENQUIRIES_ALLOWED_ORIGIN: 'http://example.com' });
     assert.equal((await POST(request(payload, { origin: 'http://example.com' }))).status, 503);
   } finally { process.env = saved; globalThis.fetch = originalFetch; }

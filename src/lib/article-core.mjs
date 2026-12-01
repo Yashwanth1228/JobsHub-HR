@@ -1,6 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 import { wordpressTitle } from "./wordpress.js";
 import { mediaUrl } from './media.mjs';
+import { wordpressApiBase } from './wordpress-origin.mjs';
 
 const PUBLIC_ORIGIN = "https://jobshubhr.com";
 const RESERVED = new Set(["home-page", "about-us", "services", "contact-us", "top-recruitment-agency-in-bangalore", "api", "category", "tag", "wp-admin", "wp-content", "wp-json", "_next"]);
@@ -89,7 +90,7 @@ export function normalizeArticle(post) {
 export async function lookupArticle(slug, fetcher = fetch, base = process.env.WORDPRESS_API_BASE_URL || "https://jobshubhr.com/wp-json/wp/v2") {
   if (!validArticleSlug(slug)) return { kind: "not-found" };
   try {
-    const root = new URL(base);
+    const root = new URL(wordpressApiBase(base));
     if (root.protocol !== "https:" || root.username || root.password || root.search || root.hash) throw new Error("Invalid WordPress API configuration");
     const url = new URL(`${root.href.replace(/\/$/, "")}/posts`);
     url.search = new URLSearchParams({ slug, status: "publish", _embed: "1", per_page: "10" }).toString();

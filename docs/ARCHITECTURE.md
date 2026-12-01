@@ -96,3 +96,10 @@ The root archive and hierarchical category routes fetch WordPress content dynami
 # Phase 6A.4 article REST compatibility
 
 Article lookup accepts only the specific bounded Elementor style prefix observed before public WordPress JSON, discards it without execution, and parses the entire remaining response with a 3 MiB cap. Unexpected markup and malformed responses remain upstream failures, while a verified empty array remains a 404. Content sanitization and Yoast mapping are unchanged. WordPress-side remediation is still preferred.
+# Phase 6B security baseline
+
+Security headers and a report-only CSP are configured globally; HSTS requires a separate production opt-in. Local CMS overrides are rejected in production, and authenticated submission requests reject redirects. The WordPress limiter and existing security boundaries remain in use; see `SECURITY_REVIEW.md` and `PRODUCTION_READINESS.md` for outstanding deployment and operational blockers.
+
+# Phase 6C local performance and accessibility
+
+The comment form imports a small validation-only module; public comment HTML sanitization stays server-side. Mission and vision images declare responsive sizes. A shared skip link and targeted form announcements improve keyboard and assistive-technology access. Existing WordPress and comment revalidation, proxy error semantics and security settings are unchanged. Local HTTP samples and the remaining browser and hosting checks are recorded in `PERFORMANCE_REVIEW.md`.

@@ -1,5 +1,5 @@
 import { mediaUrl } from './media.mjs';
-const POSTS_URL = `${(process.env.WORDPRESS_API_BASE_URL || "https://jobshubhr.com/wp-json/wp/v2").replace(/\/$/, "")}/posts`;
+import { wordpressApiBase } from './wordpress-origin.mjs';
 const POSTS_PER_PAGE = 21;
 
 // Called only by server components. WordPress controls the published post order.
@@ -11,7 +11,7 @@ export async function getPublishedPosts(requestedPage = 1) {
 
   try {
     for (let page = 1; page <= Math.min(targetPage, totalPages); page += 1) {
-      const url = new URL(POSTS_URL);
+      const url = new URL(`${wordpressApiBase()}/posts`);
       // Full content can cause Elementor to emit styles before the REST JSON.
       url.search = new URLSearchParams({ _embed: "1", _fields: "id,slug,title,_links,_embedded", status: "publish", orderby: "date", order: "desc", per_page: String(POSTS_PER_PAGE), page: String(page) }).toString();
       const response = await fetch(url, { next: { revalidate: 300 } });

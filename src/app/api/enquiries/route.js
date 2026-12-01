@@ -1,4 +1,5 @@
 import { MAX_BODY, validIdempotencyKey, validateEnquiry } from '@/lib/enquiries-core.mjs';
+import { isLocalCmsHost } from '@/lib/wordpress-origin.mjs';
 
 const reply = (data, status, headers = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
@@ -10,7 +11,7 @@ export async function POST(request) {
     origin = new URL(process.env.ENQUIRIES_ALLOWED_ORIGIN);
     const wp = new URL(process.env.ENQUIRIES_WORDPRESS_ORIGIN);
     const localDevelopment = process.env.NODE_ENV === 'development' && origin.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(origin.hostname);
-    if (origin.origin !== process.env.ENQUIRIES_ALLOWED_ORIGIN || wp.origin !== process.env.ENQUIRIES_WORDPRESS_ORIGIN || (!localDevelopment && origin.protocol !== 'https:') || wp.protocol !== 'https:' || wp.username || wp.password) throw new Error();
+    if (origin.origin !== process.env.ENQUIRIES_ALLOWED_ORIGIN || wp.origin !== process.env.ENQUIRIES_WORDPRESS_ORIGIN || (!localDevelopment && origin.protocol !== 'https:') || wp.protocol !== 'https:' || wp.username || wp.password || (process.env.NODE_ENV === 'production' && isLocalCmsHost(wp.hostname))) throw new Error();
     endpoint = new URL('/wp-json/jobshubhr/v1/enquiries', wp);
   } catch { return reply({ code: 'unavailable' }, 503); }
   if (request.headers.get('origin') !== origin.origin) return reply({ code: 'forbidden' }, 403);
@@ -18,8 +19,8 @@ export async function POST(request) {
   const authorization = `Basic ${Buffer.from(`${process.env.ENQUIRIES_WP_USER}:${process.env.ENQUIRIES_WP_APP_PASSWORD}`).toString('base64')}`;
   async function limit(scope, email) {
     try {
-      const response = await fetch(new URL('/wp-json/jobshubhr/v1/enquiry-limit', endpoint), { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json', Authorization: authorization }, body: JSON.stringify({ scope, ...(email ? { email } : {}) }) });
-      if (response.status === 429) return reply({ code: 'rate_limited' }, 429, { 'Retry-After': response.headers.get('Retry-After') || '60' });
+      const response = await fetch(new URL('/wp-json/jobshubhr/v1/enquiry-limit', endpoint), { method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json', Authorization: authorization }, body: JSON.stringify({ scope, ...(email ? { email } : {}) }) });
+      if (response.status === 429) { const retry = response.headers.get('Retry-After'); return reply({ code: 'rate_limited' }, 429, { 'Retry-After': /^\d{1,6}$/.test(retry || '') ? retry : '60' }); }
       if (!response.ok || (await response.json()).allowed !== true) return reply({ code: 'unavailable' }, 503);
       return null;
     } catch { return reply({ code: 'unavailable' }, 503); }
@@ -52,7 +53,7 @@ export async function POST(request) {
   const checked = validateEnquiry(data);
   if (checked.error) return reply({ code: checked.error, ...(checked.fields ? { fields: checked.fields } : {}) }, 422);
   try {
-    const response = await fetch(endpoint, { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key, Authorization: authorization }, body: JSON.stringify(checked.value) });
+    const response = await fetch(endpoint, { method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key, Authorization: authorization }, body: JSON.stringify(checked.value) });
     const result = await response.json().catch(() => null);
     if ([200, 201, 202].includes(response.status) && result && /^[a-f0-9]{32}$/.test(result.reference) && ['accepted', 'failed', 'pending', 'sending'].includes(result.notification)) return reply({ reference: result.reference, notification: result.notification }, response.status);
     if (response.status === 409) return reply({ code: 'idempotency_conflict' }, 409);

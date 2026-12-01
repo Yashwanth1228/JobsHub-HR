@@ -51,3 +51,6 @@ Comment submission is disabled. The live site must not receive test comments. Cr
 Record the synthetic post ID and set its discussion status locally. Create approved and pending comments and replies through the local admin; verify only approved comments appear, including on multiple pages. Check closed status, unavailable API, sanitization, and that no email/IP is exposed. Confirm actual local anonymous submission permissions and moderation behavior separately; do not enable the disabled API merely to test it.
 
 Before write integration, agree required fields, moderation, privacy, spam prevention, durable request and replay limits, notification behavior, cache invalidation after moderation, and safe authorization. Test locally with synthetic data, rate-limit failures and controlled cleanup before staging or production approval.
+# Phase 6B security notes
+
+Authenticated comment bridge requests reject redirects. Production comment submission remains disabled. Review WordPress hook side effects, transaction interruption, independent edge abuse controls, privacy and retention before enabling a production implementation; see `SECURITY_REVIEW.md`.

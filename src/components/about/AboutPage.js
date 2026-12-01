@@ -34,7 +34,7 @@ export default function AboutPage() {
       </section>
       <section className="about-values" aria-labelledby="about-values-heading">
         <div className="about-wrap"><header className="about-values-heading"><p className="about-label">Integrity Growth</p><h2 id="about-values-heading">Driving purpose, vision, and values into action</h2></header>
-          <div className="about-values-grid">{values.map(item => <article key={item.number} className="about-value"><p className="about-number">{item.number}</p><Image src={`/images/about/${item.image}`} alt={item.alt} width={700} height={580} className="about-value-image" /><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+          <div className="about-values-grid">{values.map(item => <article key={item.number} className="about-value"><p className="about-number">{item.number}</p><Image src={`/images/about/${item.image}`} alt={item.alt} width={700} height={580} sizes="(max-width: 767px) 34vw, 240px" className="about-value-image" /><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
         </div>
       </section>
       <section className="about-team about-wrap" aria-labelledby="about-team-heading">

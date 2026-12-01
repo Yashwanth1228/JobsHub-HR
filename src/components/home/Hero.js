@@ -11,14 +11,14 @@ function PeopleVisual() {
         width={811}
         height={522}
         priority
-        className="h-auto w-[76%] translate-x-[3%] -translate-y-[5%]"
+        className="h-auto w-[76%] -translate-y-[5%] md:translate-x-[3%]"
         sizes="(max-width: 767px) 90vw, (max-width: 1024px) 50vw, 40vw"
       />
       </div>
-      <Link href="/about-us/" aria-label="About Us" className="pointer-events-none absolute inset-0 z-20 hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b61a00] md:block">
-        <svg aria-hidden="true" viewBox="0 0 200 200" className="h-full w-full fill-white text-[8px] font-bold uppercase motion-safe:animate-[spin_25s_linear_infinite]">
+      <Link href="/about-us/" aria-label="About Us" className="absolute inset-0 z-20 block rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b61a00]">
+        <svg aria-hidden="true" viewBox="0 0 200 200" className="h-full w-full font-bold uppercase motion-safe:animate-[spin_25s_linear_infinite]">
           <defs><path id="hero-about-circle" d="M 100,100 m -88,0 a 88,88 0 1,1 176,0 a 88,88 0 1,1 -176,0" /></defs>
-          <text className="pointer-events-auto"><textPath href="#hero-about-circle" textLength="553" lengthAdjust="spacing">○ About Us ○ About Us ○ About Us ○ About Us ○ About Us ○ About Us ○ About Us ○ About Us</textPath></text>
+          <text fill="#fff" fontSize="8"><textPath href="#hero-about-circle" textLength="553" lengthAdjust="spacing">○ About Us ○ About Us ○ About Us ○ About Us ○ About Us ○ About Us ○ About Us ○ About Us</textPath></text>
         </svg>
       </Link>
     </div>

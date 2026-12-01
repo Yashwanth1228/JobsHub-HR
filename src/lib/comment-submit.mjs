@@ -36,7 +36,7 @@ export async function submitComment(request, env = process.env, fetcher = fetch)
     if (!Array.isArray(posts)) return reply({ code: 'comments_unavailable' }, 503);
     if (posts.length !== 1 || posts[0].slug !== testSlug || posts[0].id !== 990000001 || posts[0].status !== 'publish' || posts[0].comment_status !== 'open') return reply({ code: 'post_unavailable' }, 422);
     const auth = `Basic ${Buffer.from(`${env.COMMENTS_WP_USER}:${env.COMMENTS_WP_APP_PASSWORD}`).toString('base64')}`;
-    const response = await fetcher(`${env.COMMENTS_WORDPRESS_ORIGIN}/wp-json/jobshubhr/v1/comments`, { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(10000), headers: { Authorization: auth, 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ post: posts[0].id, ...checked.value }) });
+    const response = await fetcher(`${env.COMMENTS_WORDPRESS_ORIGIN}/wp-json/jobshubhr/v1/comments`, { method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000), headers: { Authorization: auth, 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ post: posts[0].id, ...checked.value }) });
     const result = await response.json().catch(() => null);
     if ([200, 201].includes(response.status) && ['pending', 'received'].includes(result?.status)) return reply({ status: result.status }, response.status);
     if (response.status === 429) { const retry = response.headers.get('retry-after'); return reply({ code: 'rate_limited' }, 429, { 'Retry-After': /^\d{1,6}$/.test(retry || '') ? retry : '60' }); }

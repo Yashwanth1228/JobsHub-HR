@@ -1,5 +1,7 @@
 # WordPress sitemap inventory — user-supplied, December 2026
 
+The user subsequently confirmed that all five category archive pages open in the browser. This confirms route availability, not complete category membership, visual parity, or production SEO.
+
 Phase 6A.3 read-only API verification confirmed all five listed category paths and their parent relationships. The recruitment parent has ID 8; the hr, manpower and real-estate children have IDs 14, 13 and 15, while Uncategorized is ID 1. These IDs are verification evidence, not hardcoded application data. Direct live card queries returned the user-observed first HR article and featured images. The previous localhost process served LocalWP rather than the live source. Browser re-acceptance of the corrected pages is outstanding.
 
 The user retrieved 38 sitemap-listed URLs: five primary pages, 27 posts, one archive and five categories. Sitemap presence is not evidence of Google indexing. Current runtime content remains dynamic and may have changed since this snapshot.
