@@ -216,3 +216,19 @@ Implemented and directly tested the authenticated native comment bridge on the n
 # Phase 5C.2 — local comment API and form
 
 Connected the comment form and API under an explicit local-only development gate and verified loopback HTTP submission, retry, conflict, validation and per-email limiting, plus direct local bridge global-limit saturation. Production remains disabled. Browser submission, moderation/cache refresh, interruption and upstream outage runtime tests remain outstanding. Existing production protections, notification side effects, privacy, retention and monitoring still require review.
+# Phase 5 manual acceptance
+
+The user confirmed all nine local browser comment acceptance checks, including pending, approval and trash visibility after cache refresh. Phase 5 is locally verified only; production submissions remain disabled and security, failure testing, privacy and operations remain outstanding.
+
+# Phase 6A — SEO migration baseline
+
+Implemented local canonical, JSON-LD, indexing safeguards and paginated sitemap groundwork. Live REST/sitemap inventory, WordPress/Next trailing-slash policy, taxonomy and archive routes, media relocation, Search Console and production cutover remain unresolved. See `SEO_MIGRATION.md` and `SEO_URL_INVENTORY.md`. No production indexing or submissions were enabled.
+# Phase 6A.2 — archive and URL preservation
+
+Implemented the root archive, hierarchical category routes, scoped trailing slashes, legacy sitemap redirects, conditional sitemap featured images, and optional upload-host rewrite. User-supplied 38 sitemap URLs are recorded in `SEO_URL_INVENTORY.md`. Live content parity, archive canonical decisions, category behavior, legal/tag/feed routes, sitemap image parity, hosting/media forwarding, production SEO and browser review remain outstanding. Production indexing and submissions remain disabled.
+# Phase 6A.3 — category archive diagnosis
+
+Verified the live category hierarchy and fixed WordPress archive card queries by excluding Elementor-rendered content from the REST response. The process previously serving localhost:3000 was using the local synthetic WordPress source. All five routes returned 200 against live data in an isolated Next.js server; user browser re-acceptance is pending. A separate live article route returned 503 because its full-content WordPress REST response also had an Elementor style prefix; article compatibility needs a separate fix. Production indexing and submissions remain disabled.
+# Phase 6A.4 — article compatibility
+
+Implemented bounded parsing for the observed Elementor REST prefix and restricted the main blog listing to card fields. All 27 inventoried article routes passed isolated live-source HTTP checks; sitemap data, main pages, archives, categories, redirects and disabled submission endpoints were checked. Production visual review, archive canonical decision, media migration, indexing and operational cutover remain outstanding.

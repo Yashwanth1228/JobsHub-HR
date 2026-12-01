@@ -1,5 +1,6 @@
 import sanitizeHtml from "sanitize-html";
 import { wordpressTitle } from "./wordpress.js";
+import { mediaUrl } from './media.mjs';
 
 const PUBLIC_ORIGIN = "https://jobshubhr.com";
 const RESERVED = new Set(["home-page", "about-us", "services", "contact-us", "top-recruitment-agency-in-bangalore", "api", "category", "tag", "wp-admin", "wp-content", "wp-json", "_next"]);
@@ -10,6 +11,45 @@ export function validArticleSlug(slug) {
 
 function decodedSlug(slug) {
   try { return decodeURIComponent(slug); } catch { return slug; }
+}
+
+// Some Elementor installations emit a style element before REST JSON. Never render
+// or execute it: accept only the observed bounded prefix and then parse all JSON.
+export function parseWordPressArticleResponse(text) {
+  if (typeof text !== 'string') throw new Error('Invalid response');
+  let rest = text.trimStart();
+  let prefixLength = 0;
+  while (rest.startsWith('<style id="elementor-post-')) {
+    const match = rest.match(/^<style id="elementor-post-\d+">[^<]*<\/style>\s*/);
+    if (!match) throw new Error('Unexpected Elementor prefix');
+    prefixLength += match[0].length;
+    if (prefixLength > 65536) throw new Error('Elementor prefix too large');
+    rest = rest.slice(match[0].length);
+  }
+  if (!rest.startsWith('[')) throw new Error('Unexpected response');
+  const result = JSON.parse(rest);
+  if (!Array.isArray(result)) throw new Error('Invalid response');
+  return result;
+}
+
+async function boundedArticleResponse(response) {
+  const maxBytes = 3 * 1024 * 1024;
+  const rawLength = response.headers.get('content-length');
+  if (rawLength !== null && (!/^\d+$/.test(rawLength) || Number(rawLength) > maxBytes)) throw new Error('Response too large');
+  if (!/^application\/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) throw new Error('Invalid content type');
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('Empty response');
+  let size = 0; const chunks = [];
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) { await reader.cancel(); throw new Error('Response too large'); }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size); let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return parseWordPressArticleResponse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
 
 function allowedUrl(value, image = false) {
@@ -30,7 +70,7 @@ export function sanitizeArticle(html) {
     allowProtocolRelative: false,
     transformTags: {
       a: (tagName, attrs) => allowedUrl(attrs.href) ? { tagName, attribs: { href: attrs.href, ...(attrs.title ? { title: attrs.title } : {}) } } : { tagName: "span", attribs: {} },
-      img: (tagName, attrs) => allowedUrl(attrs.src, true) ? { tagName, attribs: { src: attrs.src, alt: attrs.alt || "", ...(attrs.width ? { width: attrs.width } : {}), ...(attrs.height ? { height: attrs.height } : {}) } } : { tagName: "span", attribs: {} },
+      img: (tagName, attrs) => allowedUrl(attrs.src, true) ? { tagName, attribs: { src: mediaUrl(attrs.src), alt: attrs.alt || "", ...(attrs.width ? { width: attrs.width } : {}), ...(attrs.height ? { height: attrs.height } : {}) } } : { tagName: "span", attribs: {} },
     },
     nonTextTags: ["script", "style", "textarea", "noscript", "iframe", "object", "embed", "form"],
   });
@@ -42,7 +82,7 @@ export function normalizeArticle(post) {
   return {
     id: post.id, slug: post.slug, publicPath: `/${post.slug}/`, title: wordpressTitle(post.title.rendered),
     publishedAt: post.date, modifiedAt: post.modified, content: sanitizeArticle(post.content.rendered), commentStatus: post.comment_status || "unknown", seo: post.yoast_head_json || {},
-    featuredImage: source && allowedUrl(source, true) ? { url: source, alt: media.alt_text || "", width: Number.isInteger(media.media_details?.width) && media.media_details.width > 0 ? media.media_details.width : 1200, height: Number.isInteger(media.media_details?.height) && media.media_details.height > 0 ? media.media_details.height : 800 } : null,
+    featuredImage: source && allowedUrl(source, true) ? { url: mediaUrl(source), alt: media.alt_text || "", width: Number.isInteger(media.media_details?.width) && media.media_details.width > 0 ? media.media_details.width : 1200, height: Number.isInteger(media.media_details?.height) && media.media_details.height > 0 ? media.media_details.height : 800 } : null,
   };
 }
 
@@ -55,7 +95,7 @@ export async function lookupArticle(slug, fetcher = fetch, base = process.env.WO
     url.search = new URLSearchParams({ slug, status: "publish", _embed: "1", per_page: "10" }).toString();
     const response = await fetcher(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error("WordPress request failed");
-    const posts = await response.json();
+    const posts = await boundedArticleResponse(response);
     if (!Array.isArray(posts)) throw new Error("Invalid WordPress response");
     if (posts.length === 0) return { kind: "not-found" };
     if (posts.some(item => !item || typeof item.slug !== "string" || typeof item.status !== "string")) throw new Error("Invalid WordPress response");
@@ -74,7 +114,8 @@ export function articleMetadata(post) {
   const text = value => typeof value === "string" && value ? wordpressTitle(value) : undefined;
   const title = text(seo.title) || post.title;
   const description = text(seo.description);
-  const image = Array.isArray(seo.og_image) ? seo.og_image.find(item => allowedUrl(item?.url, true)) : null;
+  const sourceImage = Array.isArray(seo.og_image) ? seo.og_image.find(item => allowedUrl(item?.url, true)) : null;
+  const image = sourceImage ? { ...sourceImage, url: mediaUrl(sourceImage.url) } : null;
   const directives = seo.robots || {};
   const preview = {};
   for (const key of ["max-snippet", "max-video-preview"]) {

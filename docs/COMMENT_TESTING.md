@@ -1,5 +1,9 @@
 # Local WordPress comment acceptance plan
 
+## Phase 5 manual browser acceptance
+
+The user confirmed nine local browser checks: approved comments display; the form submits and shows correct feedback; a new comment appears pending in WordPress and remains private; approving and trashing it changes public visibility after cache refresh; required-field validation works; and article design remains unchanged. Phase 5 is locally verified, not production-ready. Trusted-proxy and edge protection, transaction recovery and WordPress hook compatibility, privacy, retention, monitoring, and outstanding failure testing remain required before production enablement.
+
 ## Phase 5C.2 local Next.js bridge test
 
 `POST /api/comments` and the form are enabled only when `NODE_ENV=development`, `COMMENTS_LOCAL_TEST=true`, the article source is exactly `https://jobshubhr-test.local/wp-json/wp/v2`, the write origin is exactly `https://jobshubhr-test.local`, credentials are present, and the configured frontend origin is a loopback HTTP origin with a port. Only slug `local-comment-phase5b-test` and verified local post ID `990000001` are accepted. Default and production submission stay disabled. The bridge now returns `received` rather than claiming pending moderation for spam or already-moderated replays; this required a small local plugin update and regenerated ZIP.

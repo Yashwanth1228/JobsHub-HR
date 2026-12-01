@@ -32,3 +32,6 @@ Detailed screenshot-based specifications still need to be added. No exact measur
 - Any gaps or differences between current live behavior and client-approved expectations.
 
 Record source URLs, capture dates, viewport sizes, and approval status alongside future screenshots. Treat unresolved visual details as pending instead of filling them with assumptions.
+# Archive reference
+
+The user observed the original `/home-page/` archive heading and large images, and the nested hr agency category heading and images. The approved Next.js blog cards are reused rather than duplicating WordPress's archive styling. Complete original archive membership and pagination remain unverified.

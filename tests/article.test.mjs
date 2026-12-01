@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { articleMetadata, lookupArticle, normalizeArticle, sanitizeArticle, validArticleSlug } from "../src/lib/article-core.mjs";
+import { articleMetadata, lookupArticle, normalizeArticle, parseWordPressArticleResponse, sanitizeArticle, validArticleSlug } from "../src/lib/article-core.mjs";
 
 const post = { id: 1, slug: "example-post", status: "publish", title: { rendered: "Example &amp; news" }, content: { rendered: "<p>Article</p>" }, date: "2026-01-01T10:00:00", modified: "2026-01-02T10:00:00", comment_status: "open" };
-const mock = body => async () => ({ ok: true, json: async () => body });
+const mock = body => async () => Response.json(body);
 
 test("exact published slug resolution and normalized data", async () => {
   const result = await lookupArticle("example-post", mock([post]));
@@ -23,6 +23,16 @@ test("missing, invalid and unavailable responses remain distinct", async () => {
   assert.equal((await lookupArticle("example-post", mock([{ ...post, content: {} }]))).kind, "unavailable");
   assert.equal((await lookupArticle("example-post", async () => { throw new Error("timeout"); })).kind, "unavailable");
   assert.equal((await lookupArticle("example-post", async () => ({ ok: false }))).kind, "unavailable");
+});
+
+test('accepts only the observed Elementor style prefix before complete JSON', async () => {
+  const json = JSON.stringify([post]);
+  const prefix = '<style id="elementor-post-1114">.elementor-1114 .elementor-element-x{--display:flex;}</style>';
+  assert.equal(parseWordPressArticleResponse(prefix + json)[0].slug, 'example-post');
+  assert.equal((await lookupArticle('example-post', async () => new Response(prefix + json, { headers: { 'content-type': 'application/json' } }))).kind, 'found');
+  for (const bad of ['<script>alert(1)</script>' + json, '<html>error</html>', '<style id="other">x</style>' + json, '<style id="elementor-post-1"><script>x</script></style>' + json, prefix + json + '<script>x</script>', prefix + '[{']) assert.throws(() => parseWordPressArticleResponse(bad));
+  assert.equal((await lookupArticle('example-post', async () => new Response('<html>error</html>', { headers: { 'content-type': 'text/html' } }))).kind, 'unavailable');
+  assert.equal((await lookupArticle('example-post', async () => new Response(' '.repeat(3 * 1024 * 1024 + 1), { headers: { 'content-type': 'application/json' } }))).kind, 'unavailable');
 });
 
 test("reserved routes and path separators do not reach WordPress", async () => {

@@ -27,7 +27,8 @@ export default async function ArticlePage({ params, searchParams }) {
   const rawPage = query?.comment_page;
   const page = typeof rawPage === 'string' && /^[1-9]\d{0,3}$/.test(rawPage) ? Number(rawPage) : 1;
   const date = /^\d{4}-\d{2}-\d{2}/.test(post.publishedAt || "") ? new Date(`${post.publishedAt.slice(0, 10)}T00:00:00Z`) : new Date(NaN);
-  return <><main className="article-page"><article className="article-container">
+  const schema = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, mainEntityOfPage: `https://jobshubhr.com${post.publicPath}`, ...(post.publishedAt ? { datePublished: post.publishedAt } : {}), ...(post.modifiedAt ? { dateModified: post.modifiedAt } : {}), ...(post.featuredImage ? { image: post.featuredImage.url } : {}), publisher: { '@id': 'https://jobshubhr.com/#organization' } };
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} /><main className="article-page"><article className="article-container">
     <h1>{post.title}</h1>
     {Number.isFinite(date.getTime()) && <time dateTime={post.publishedAt}>{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date)}</time>}
     {post.featuredImage && <Image className="article-featured" src={post.featuredImage.url} alt={post.featuredImage.alt} width={post.featuredImage.width} height={post.featuredImage.height} sizes="(max-width: 767px) 100vw, 1000px" unoptimized />}

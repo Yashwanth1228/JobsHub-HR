@@ -87,3 +87,12 @@ The enquiry plugin includes a separately authorized native WordPress comment end
 # Local comment frontend gate (Phase 5C.2)
 
 The comment form and Next.js API are connected only for the explicitly gated loopback LocalWP test. The server verifies the synthetic slug and post ID against the same local origin before forwarding with a server-only application password and idempotency key. Responses are not cached. Production submission remains disabled. See `COMMENT_TESTING.md` for commands, verified behavior and outstanding runtime checks.
+# SEO migration baseline
+
+The App Router generates robots and a paginated WordPress-backed sitemap with explicit production indexing opt-in. Staging additionally receives an `X-Robots-Tag` noindex header. Public canonicals and minimal escaped JSON-LD were added locally. The WordPress/Next slash mismatch, archive and media strategy, live API/sitemap inventory, and production activation remain migration decisions; see `SEO_MIGRATION.md` and `SEO_URL_INVENTORY.md`.
+# SEO archive follow-up
+
+The root archive and hierarchical category routes fetch WordPress content dynamically; category resolution validates the full parent chain. The proxy implements content-only trailing-slash redirects and legacy sitemap redirects; API endpoints and files are excluded. `WORDPRESS_MEDIA_ORIGIN` is an optional narrowly scoped uploads rewrite, disabled by default. Production verification and cutover remain outstanding.
+# Phase 6A.4 article REST compatibility
+
+Article lookup accepts only the specific bounded Elementor style prefix observed before public WordPress JSON, discards it without execution, and parses the entire remaining response with a 3 MiB cap. Unexpected markup and malformed responses remain upstream failures, while a verified empty array remains a 404. Content sanitization and Yoast mapping are unchanged. WordPress-side remediation is still preferred.
