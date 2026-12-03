@@ -250,3 +250,7 @@ The next phase is **Phase 7A — Hosting Infrastructure Verification**.
 Enabled the existing animated About Us text on mobile and centered the hero image horizontally at small screen widths.
 
 Made the hero's circular SVG text styling explicit and expanded the About Us link's touch target after a report that the text was still missing on mobile. The user's subsequent local acceptance included desktop and mobile layout checks.
+
+# Local WordPress featured image fix
+
+The card image host allowlist rejected the valid embedded LocalWP image. Development-only validation now permits uploads from the named local CMS when its API is selected. Local HTTP markup checks confirmed the test image on listing, archive, category and article pages, including article content images; the local image returned HTTP 200. Live-source listing, archive, category and article markup retained live image URLs. Browser visual verification is pending. The homepage blog preview remains static and does not automatically show newly published WordPress posts.

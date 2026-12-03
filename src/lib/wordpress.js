@@ -1,4 +1,4 @@
-import { mediaUrl } from './media.mjs';
+import { cardMediaUrl } from './media.mjs';
 import { wordpressApiBase } from './wordpress-origin.mjs';
 const POSTS_PER_PAGE = 21;
 
@@ -45,10 +45,5 @@ export function wordpressTitle(value = "") {
 export function wordpressImage(post) {
   const media = post._embedded?.["wp:featuredmedia"]?.[0];
   const source = media?.media_details?.sizes?.medium?.source_url || media?.source_url;
-  try {
-    const url = new URL(source);
-    return url.protocol === "https:" && ["jobshubhr.com", "www.jobshubhr.com"].includes(url.hostname) ? mediaUrl(url.href) : null;
-  } catch {
-    return null;
-  }
+  return cardMediaUrl(source);
 }

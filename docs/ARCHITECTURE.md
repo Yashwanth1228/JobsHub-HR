@@ -103,3 +103,7 @@ Security headers and a report-only CSP are configured globally; HSTS requires a 
 # Phase 6C local performance and accessibility
 
 The comment form imports a small validation-only module; public comment HTML sanitization stays server-side. Mission and vision images declare responsive sizes. A shared skip link and targeted form announcements improve keyboard and assistive-technology access. Existing WordPress and comment revalidation, proxy error semantics and security settings are unchanged. Local HTTP samples and the remaining browser and hosting checks are recorded in `PERFORMANCE_REVIEW.md`.
+
+# Local WordPress featured images
+
+The blog card mapper previously rejected LocalWP's embedded featured media because it accepted only live WordPress hostnames. In development only, when the configured content API is exactly the local test WordPress API, card images may use HTTPS uploads from that same local host. Production host validation and the approved CMS uploads rewrite remain in place. The existing card and article images are unoptimized, so this does not enable private-network image optimization. The homepage blog preview remains static and does not use the WordPress post feed.
